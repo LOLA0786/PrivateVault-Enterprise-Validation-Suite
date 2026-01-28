@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+
+  privatevault:
+    image: privatevault:latest
+    container_name: pv_test_server
+    ports:
+      - "8080:8080"
+    environment:
+      - ENV=test
+      - VAULT_ENCRYPTION_KEY=test-key-123
+      - TENANT_MODE=multi
+    volumes:
+      - pv_test_data:/data
+    restart: unless-stopped
+
+  test-runner:
+    image: golang:1.22
+    container_name: pv_test_runner
+    working_dir: /app
+    volumes:
+      - .:/app
+    depends_on:
+      - privatevault
+    command: ["sleep", "infinity"]
+
+volumes:
+  pv_test_data:

@@ -1,0 +1,46 @@
+name: PrivateVault Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Install Tools
+        run: |
+          go install github.com/jstemmer/go-junit-report/v2@latest
+          pip install junit2html
+
+      - name: Start Environment
+        run: |
+          ./scripts/setup.sh
+
+      - name: Run Tests
+        run: |
+          ./scripts/run_tests_with_report.sh
+
+      - name: Generate HTML
+        run: |
+          ./scripts/generate_html_report.sh
+
+      - name: Collect Metrics
+        run: |
+          ./scripts/collect_metrics.sh
+
+      - name: Archive Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-reports
+          path: reports/
